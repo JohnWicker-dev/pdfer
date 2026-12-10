@@ -11,120 +11,150 @@ from commands.add_images import add_images
 from commands.convert_to_pdf import convert_to_pdf
 from commands.convert_to_svg import convert_to_svg
 
+
+def build_common_parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+
+    common.add_argument(
+        "-f",
+        "--files",
+        dest="files",
+        nargs="+",
+        required=True,
+        help="Input file(s)",
+    )
+
+    common.add_argument(
+        "-o",
+        "--output",
+        dest="output",
+        type=str,
+        default=None,
+        help="Output file or path name",
+    )
+
+    return common
+
+
 def main():
+    common_parser = build_common_parser()
 
     parser = argparse.ArgumentParser(
         prog="pdfer",
         description="Edits pdfs",
-        epilog="If you need more help visit: ..."
+        epilog="If you need more help visit: ...",
     )
 
     subparsers = parser.add_subparsers(dest="command")
 
-    merge_parser = subparsers.add_parser("merge", help="merges pdfs")
-    merge_parser.add_argument("files", nargs="+")
-    merge_parser.add_argument("-o", "--output", dest="output")
+    merge_parser = subparsers.add_parser(
+        "merge", parents=[common_parser], help="merges pdfs"
+    )
 
-    rotate_parser = subparsers.add_parser("rotate", help="rotates pdfs")
-    rotate_parser.add_argument("files", nargs="+")
+    rotate_parser = subparsers.add_parser(
+        "rotate", parents=[common_parser], help="rotates pdfs"
+    )
     rotate_parser.add_argument(
         "-a",
         "--angle",
         type=int,
         choices=[90, 180, 270],
         required=True,
-        help="rotation angle"
+        help="rotation angle",
     )
 
     watermark_parser = subparsers.add_parser(
-        "watermark",
-        help="adds watermark"
+        "watermark", parents=[common_parser], help="adds watermark"
     )
-    watermark_parser.add_argument("files", nargs="+")
     watermark_parser.add_argument(
         "-w",
         "--watermark",
         type=str,
         required=True,
-        help="watermark image file"
+        help="watermark image file",
     )
 
     delete_parser = subparsers.add_parser(
-        "delete",
-        help="deletes pages"
+        "delete", parents=[common_parser], help="deletes pages"
     )
-    delete_parser.add_argument("files", nargs="+")
     delete_parser.add_argument(
         "-p",
         "--pages",
         type=str,
         required=True,
-        help="page number or page range (e.g. 2 or 2-5)"
+        help="page number or page range (e.g. 2 or 2-5)",
     )
 
-    extract_text_parser = subparsers.add_parser(
-        "extract_text",
-        help="extracts text from file"
+    subparsers.add_parser(
+        "extract_text", parents=[common_parser], help="extracts text from file"
     )
-    extract_text_parser.add_argument("files", nargs="+")
 
-    extract_images_parser = subparsers.add_parser(
-        "extract_images",
-        help="extracts images from file"
+    subparsers.add_parser(
+        "extract_images", parents=[common_parser], help="extracts images from file"
     )
-    extract_images_parser.add_argument("files", nargs="+")
 
-    extract_vector_graphics_parser = subparsers.add_parser(
+    subparsers.add_parser(
         "extract_vector_graphics",
-        help="extract all the vector graphics from a document page"
+        parents=[common_parser],
+        help="extract all the vector graphics from a document page",
     )
-    extract_vector_graphics_parser.add_argument("files", nargs="+")
 
     add_images_parser = subparsers.add_parser(
         "add_images",
-        help="add an image to a PDF file, for example a logo"
+        parents=[common_parser],
+        help="add an image to a PDF file (e.g a logo)",
     )
-    add_images_parser.add_argument("files", nargs="+")
     add_images_parser.add_argument(
         "-i",
         "--image",
         type=str,
         required=True,
-        help="name of the image file"
+        help="name of the image file",
     )
 
     redact_parser = subparsers.add_parser(
         "redact_text",
+        parents=[common_parser],
         help="redacts words from file"
     )
-    redact_parser.add_argument("files", nargs="+")
+    redact_parser.add_argument(
+            "-c",
+            "--color",
+            required = False,
+            type = str,
+            help = "Choose the color in hex that you want your redactions to be in."
+    )
+            
+    redact_parser.add_argument(
+            "-g",
+            "--gcl",
+            required = False,
+            type = int,
+            help = "Garbage collection level that is going to be used when saving the file (0-4)."
+    )
+
     redact_parser.add_argument(
         "-t",
         "--text",
         nargs="+",
         required=True,
-        help="One or more words or phrases to redact."
+        type = str,
+        help="One or more words or phrases to redact.",
     )
 
-    convert_to_pdf_parser = subparsers.add_parser(
-        "convert_to_pdf",
-        help="converts file to pdf"
+    subparsers.add_parser(
+        "convert_to_pdf", parents=[common_parser], help="converts file to pdf"
     )
-    convert_to_pdf_parser.add_argument("files", nargs="+")
 
-    convert_to_svg_parser = subparsers.add_parser(
-        "convert_to_svg",
-        help="converts pdf to svg"
+    subparsers.add_parser(
+        "convert_to_svg", parents=[common_parser], help="converts pdf to svg"
     )
-    convert_to_svg_parser.add_argument("files", nargs="+")
 
     args = parser.parse_args()
 
     match args.command:
-
         case "merge":
             print("Merging pdfs...")
-
             if args.output:
                 merge_pdfs(args.files, args.output)
             else:
@@ -140,12 +170,10 @@ def main():
 
         case "delete":
             print("Deleting pages...")
-
             if "-" in args.pages:
                 pages = list(map(int, args.pages.split("-")))
             else:
                 pages = [int(args.pages)]
-
             delete_pages(args.files, *pages)
 
         case "extract_text":
@@ -166,7 +194,8 @@ def main():
 
         case "redact_text":
             print("Redacting files...")
-            redact_text(args.files, args.text)
+            redact_text(args.files, args.text, args.color, args.gcl)
+            print(f"\"{args.text}\" was redacted from {args.files} with color {args.color}.")
 
         case "convert_to_pdf":
             print("Converting to pdf...")
@@ -182,3 +211,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
