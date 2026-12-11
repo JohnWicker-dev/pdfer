@@ -167,6 +167,7 @@ def main():
         case "watermark":
             print("Adding watermark...")
             watermark_pdfs(args.files, args.watermark)
+            print(f"Added watermark {args.watermark} on file: {args.files}.")
 
         case "delete":
             print("Deleting pages...")
