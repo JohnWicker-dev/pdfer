@@ -1,15 +1,18 @@
 import pymupdf as pm
 
-'''Adds watermark to pdf'''
 
 def watermark_pdfs(files, watermark_name):
-    rect = pm.Rect(0, 0, 100, 100)
+    '''Adds watermark to pdf'''
+
     img = open(watermark_name, "rb").read()
-    img_xref = 0
 
     for file in files:
+        #img_xref should be reset to zero for each file
+        img_xref = 0
         doc = pm.open(file)
         for page in doc:
+            rect = page.rect
             img_xref = page.insert_image(rect, stream = img, xref = img_xref)
     
-    doc.save("watermarked_doc.pdf")
+        doc.save("watermarked_doc.pdf")
+
