@@ -10,6 +10,7 @@ from commands.extract_vector_graphics import extract_vector_graphics
 from commands.add_images import add_images
 from commands.convert_to_pdf import convert_to_pdf
 from commands.convert_to_svg import convert_to_svg
+from commands.info import get_info
 
 
 def build_common_parser() -> argparse.ArgumentParser:
@@ -150,6 +151,19 @@ def main():
         "convert_to_svg", parents=[common_parser], help="converts pdf to svg"
     )
 
+
+    get_info_parser = subparsers.add_parser(
+            "get_info",
+            parents=[common_parser],
+            help="prints metadata of a file."
+    )
+    get_info_parser.add_argument(
+            "-j",
+            "--json",
+            action="store_true",
+            help="Output metadata in json format."
+    )
+
     args = parser.parse_args()
 
     match args.command:
@@ -205,7 +219,8 @@ def main():
         case "convert_to_svg":
             print("Converting to svg...")
             convert_to_svg(args.files)
-
+        case "get_info":
+            get_info(args.files, args.json)
         case _:
             print("Use an appropriate command, for help use -h or --help")
 
