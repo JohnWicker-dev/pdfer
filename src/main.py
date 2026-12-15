@@ -75,15 +75,15 @@ def main():
         help="watermark image file",
     )
 
-    delete_parser = subparsers.add_parser(
-        "delete", parents=[common_parser], help="deletes pages"
+    delete_pages_parser = subparsers.add_parser(
+        "delete_pages", parents=[common_parser], help="deletes pages"
     )
-    delete_parser.add_argument(
+    delete_pages_parser.add_argument(
         "-p",
         "--pages",
         type=str,
         required=True,
-        help="page number or page range (e.g. 2 or 2-5)",
+        help="page number and/or page range sepperated by comma (e.g. \"1, 4, 10-24\")",
     )
 
     subparsers.add_parser(
@@ -183,13 +183,9 @@ def main():
             watermark_pdfs(args.files, args.watermark)
             print(f"Added watermark {args.watermark} on file: {args.files}.")
 
-        case "delete":
+        case "delete_pages":
             print("Deleting pages...")
-            if "-" in args.pages:
-                pages = list(map(int, args.pages.split("-")))
-            else:
-                pages = [int(args.pages)]
-            delete_pages(args.files, *pages)
+            delete_pages(args.files, args.pages, args.output)
 
         case "extract_text":
             print("Extracting text...")
